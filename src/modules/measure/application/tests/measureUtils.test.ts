@@ -168,7 +168,7 @@ describe('measureUtils', () => {
 
   describe('calculateAverage', () => {
     it('should calculate average of numbers', () => {
-      const numbers = [10, 20, 30]
+      const numbers = Object.freeze([10, 20, 30])
       const result = calculateAverage(numbers)
       expect(result).toBe(20)
     })
@@ -206,7 +206,7 @@ describe('measureUtils', () => {
         ),
       ]
 
-      const result = calculateBodyMeasureAverages(measures)
+      const result = calculateBodyMeasureAverages(Object.freeze(measures))
 
       expect(result.height).toBe(171)
       expect(result.waist).toBe(81)

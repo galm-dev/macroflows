@@ -44,7 +44,7 @@ export function isValidBodyMeasure(measure: BodyMeasure): boolean {
  * @param values - Array of numbers
  * @returns Average value or 0 if array is empty
  */
-export function calculateAverage(values: number[]): number {
+export function calculateAverage(values: readonly number[]): number {
   if (values.length === 0) return 0
   return values.reduce((sum, value) => sum + value, 0) / values.length
 }
@@ -54,7 +54,9 @@ export function calculateAverage(values: number[]): number {
  * @param measures - Array of body measures (should be pre-validated)
  * @returns Object with average measurements
  */
-export function calculateBodyMeasureAverages(measures: BodyMeasure[]): {
+export function calculateBodyMeasureAverages(
+  measures: readonly BodyMeasure[],
+): {
   height: number
   waist: number
   hip: number | undefined
