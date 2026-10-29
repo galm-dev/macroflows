@@ -7,6 +7,7 @@ import type { Recipe } from '~/modules/diet/recipe/domain/recipe'
 import type { Template } from '~/modules/diet/template/domain/template'
 import { type User } from '~/modules/user/domain/user'
 import { availableTabs } from '~/sections/search/components/TemplateSearchTabs'
+import { removeDiacritics } from '~/shared/utils/removeDiacritics'
 
 /**
  * Dependencies for fetchTemplatesByTabLogic
@@ -103,21 +104,23 @@ export async function fetchTemplatesByTabLogic(
 /**
  * Checks if a template matches the search term by name or EAN.
  * @param item - The template item to check
- * @param search - The search term (case-insensitive)
+ * @param search - The search term (case- and diacritic-insensitive)
  * @returns True if the item matches the search term
  */
 function matchesSearch(
   item: { name: string; ean?: string | null },
   search: string,
 ): boolean {
-  const lowerSearch = search.toLowerCase()
+  const normalizedSearch = removeDiacritics(search).toLowerCase()
 
-  if (item.name.toLowerCase().includes(lowerSearch)) return true
+  if (removeDiacritics(item.name).toLowerCase().includes(normalizedSearch)) {
+    return true
+  }
 
   if (
     typeof item.ean === 'string' &&
     item.ean &&
-    item.ean.toLowerCase().includes(lowerSearch)
+    item.ean.toLowerCase().includes(normalizedSearch)
   ) {
     return true
   }

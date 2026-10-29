@@ -137,6 +137,25 @@ describe('fetchTemplatesByTabLogic', () => {
     )
   })
 
+  it.each([
+    ['Açúcar', 'acucar'],
+    ['Acucar', 'AÇÚCAR'],
+    ['Açu\u0301car', 'açúcar'],
+  ])('matches recent food %s with search %s', async (name, search) => {
+    const food = { ...mockFood, name }
+    deps.fetchUserRecentFoods = vi.fn().mockResolvedValue([food, mockRecipe])
+
+    const result = await fetchTemplatesByTabLogic(
+      availableTabs.Recentes.id,
+      search,
+      userId,
+      deps,
+    )
+
+    expect(result).toEqual([food])
+    expect(deps.fetchUserRecentFoods).toHaveBeenCalledWith(userId, search)
+  })
+
   it('calls fetchFoodsByName with correct args for Todos tab and non-empty search', async () => {
     const search = 'Banana'
     await fetchTemplatesByTabLogic(availableTabs.Todos.id, search, userId, deps)
