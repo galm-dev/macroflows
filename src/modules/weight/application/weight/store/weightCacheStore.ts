@@ -29,11 +29,10 @@ export function createWeightCacheStore() {
           weightList[existingIndex] = weight
         } else {
           weightList.push(weight)
-          weightList.sort(
-            (a, b) =>
-              a.target_timestamp.getTime() - b.target_timestamp.getTime(),
-          )
         }
+        weightList.sort(
+          (a, b) => a.target_timestamp.getTime() - b.target_timestamp.getTime(),
+        )
         return weightList
       })
     },

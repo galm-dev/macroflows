@@ -21,9 +21,9 @@ function upsertToCache(recentFood: RecentFood) {
       foods[existingIndex] = recentFood
     } else {
       foods.push(recentFood)
-      // Sort by last_used descending (most recent first)
-      foods.sort((a, b) => b.last_used.getTime() - a.last_used.getTime())
     }
+    // Sort by last_used descending (most recent first)
+    foods.sort((a, b) => b.last_used.getTime() - a.last_used.getTime())
     return foods
   })
 }
