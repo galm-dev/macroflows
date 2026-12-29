@@ -1,7 +1,5 @@
 import { type WeightChartUseCases } from '~/modules/weight/application/chart/weightChartUseCases'
-import { type WeightChartOHLC } from '~/modules/weight/application/chart/weightChartUtils'
 import { type GroupedWeightsByPeriod } from '~/modules/weight/domain/chart/weightEvolutionDomain'
-import { type Weight } from '~/modules/weight/domain/weight/weight'
 
 /**
  * Renders the custom tooltip HTML for the weight chart.
@@ -11,17 +9,12 @@ import { type Weight } from '~/modules/weight/domain/weight/weight'
 export function WeightChartTooltip({
   dataPointIndex,
   w,
-  polishedData,
   weightsByPeriod,
   calculateWeightProgress,
   diet,
 }: {
   dataPointIndex: number
   w: unknown
-  polishedData: readonly ({
-    movingAverage: number
-    desiredWeight: number
-  } & WeightChartOHLC)[]
   weightsByPeriod: GroupedWeightsByPeriod
   calculateWeightProgress: WeightChartUseCases['calculateWeightProgress']
   diet: 'cut' | 'normo' | 'bulk'
@@ -75,28 +68,17 @@ export function WeightChartTooltip({
     Array.isArray(point.y) &&
     typeof point.y[3] === 'number'
   ) {
-    const idx = polishedData.findIndex((w) => w.date === point.x)
-    if (idx !== -1) {
-      const periodKeys = Object.keys(weightsByPeriod)
-      const periodKey = periodKeys[idx]
-      const periodWeights: readonly Weight[] =
-        periodKey !== undefined && Array.isArray(weightsByPeriod[periodKey])
-          ? weightsByPeriod[periodKey]
-          : []
-      const progressResult = calculateWeightProgress(
-        periodWeights,
-        desired,
-        diet,
-      )
-      if (progressResult && progressResult.type === 'progress') {
-        progress = progressResult.progress.toFixed(2) + '%'
-      } else if (progressResult && progressResult.type === 'exceeded') {
-        progress = '100%+'
-      } else if (progressResult && progressResult.type === 'no_change') {
-        progress = '0%'
-      } else {
-        progress = ''
-      }
+    const progressResult = calculateWeightProgress(
+      weightsByPeriod[point.x] ?? [],
+      desired,
+      diet,
+    )
+    if (progressResult?.type === 'progress') {
+      progress = progressResult.progress.toFixed(2) + '%'
+    } else if (progressResult?.type === 'exceeded') {
+      progress = '100%+'
+    } else if (progressResult?.type === 'no_change') {
+      progress = '0%'
     }
   }
   return `<div style='padding:8px'>

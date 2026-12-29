@@ -65,12 +65,10 @@ export function groupWeightsByPeriod(
     if (!firstObj || !lastObj) return {}
     const first = firstObj.target_timestamp.getTime()
     const last = lastObj.target_timestamp.getTime()
-    const totalDays = Math.max(
-      1,
-      Math.round((last - first) / (1000 * 60 * 60 * 24)),
-    )
+    // Periods exclude their end, so count the day containing the last weight.
+    const totalDays = Math.floor((last - first) / (1000 * 60 * 60 * 24)) + 1
     const totalCandles = isMobile ? 6 : 12
-    const daysPerCandle = Math.max(1, Math.round(totalDays / totalCandles))
+    const daysPerCandle = Math.ceil(totalDays / totalCandles)
     const result: Record<string, Weight[]> = {}
     for (let i = 0; i < totalCandles; i++) {
       const start = new Date(first + i * daysPerCandle * 24 * 60 * 60 * 1000)
