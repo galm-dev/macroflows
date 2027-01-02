@@ -5,6 +5,7 @@ import {
   createNewDayDiet,
   type DayDiet,
 } from '~/modules/diet/day-diet/domain/dayDiet'
+import { showError } from '~/modules/toast/application/toastManager'
 import { type User } from '~/modules/user/domain/user'
 import { logging } from '~/shared/utils/logging'
 
@@ -25,22 +26,32 @@ export function createCopyDayOperations(deps: {
   }) {
     const { fromDay, toDay, existingDay, previousDays } = params
 
-    try {
-      const copyFrom = previousDays.find((d) => d.target_day === fromDay)
-      if (!copyFrom) {
-        throw new Error(`No matching previous day found for ${fromDay}`, {
-          cause: {
-            fromDay,
-            availableDays: previousDays.map((d) => d.target_day),
-          },
-        })
-      }
+    function buildCopiedDay() {
+      try {
+        const copyFrom = previousDays.find((d) => d.target_day === fromDay)
+        if (!copyFrom) {
+          throw new Error(`No matching previous day found for ${fromDay}`, {
+            cause: {
+              fromDay,
+              availableDays: previousDays.map((d) => d.target_day),
+            },
+          })
+        }
 
-      const newDay = createNewDayDiet({
-        target_day: toDay,
-        user_id: copyFrom.user_id,
-        meals: copyFrom.meals,
-      })
+        return createNewDayDiet({
+          target_day: toDay,
+          user_id: copyFrom.user_id,
+          meals: copyFrom.meals,
+        })
+      } catch (error) {
+        // Saving the day shows its own toast, so only this step needs one here
+        showError('Erro ao copiar o dia. Por favor, tente novamente.')
+        throw error
+      }
+    }
+
+    try {
+      const newDay = buildCopiedDay()
 
       if (existingDay) {
         await getDayUseCases().updateDayDietById(existingDay.id, newDay)
