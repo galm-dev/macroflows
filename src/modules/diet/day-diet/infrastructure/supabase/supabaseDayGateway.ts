@@ -371,7 +371,7 @@ async function fetchDayDietsByUserIdBeforeDate(
   return dayDTOs.map((dto) => dayToDomain(dto))
 }
 
-async function insertDayDiet(newDay: NewDayDiet): Promise<DayDiet | null> {
+async function insertDayDiet(newDay: NewDayDiet): Promise<DayDiet> {
   const newDayDTO = dayToInsertDTO(newDay)
 
   const { data: dayDTO, error } = await supabase

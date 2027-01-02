@@ -75,7 +75,7 @@ export type DayDietRepository = {
     limit?: number,
   ) => Promise<readonly DayDiet[]>
   fetchDayDietById: (dayId: DayDiet['id']) => Promise<DayDiet | null>
-  insertDayDiet: (newDay: NewDayDiet) => Promise<DayDiet | null>
+  insertDayDiet: (newDay: NewDayDiet) => Promise<DayDiet>
   updateDayDietById: (
     dayId: DayDiet['id'],
     newDay: NewDayDiet,

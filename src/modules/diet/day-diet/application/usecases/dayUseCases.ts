@@ -165,24 +165,17 @@ export function createDayUseCases(deps: {
         }
       },
       insertDayDiet: async (dayDiet: NewDayDiet) => {
-        try {
-          const insertedDayDiet = await showPromise(
-            dayRepository.insertDayDiet(dayDiet),
-            {
-              loading: 'Criando dia de dieta...',
-              success: 'Dia de dieta criado com sucesso',
-              error: 'Erro ao criar dia de dieta',
-            },
-            { context: 'user-action' },
-          )
-          if (insertedDayDiet !== null) {
-            dayCacheStore.upsertToCache(insertedDayDiet)
-          }
-          return insertedDayDiet
-        } catch (error) {
-          logging.error('DayDiet insert error:', error)
-          return null
-        }
+        const insertedDayDiet = await showPromise(
+          dayRepository.insertDayDiet(dayDiet),
+          {
+            loading: 'Criando dia de dieta...',
+            success: 'Dia de dieta criado com sucesso',
+            error: 'Erro ao criar dia de dieta',
+          },
+          { context: 'user-action' },
+        )
+        dayCacheStore.upsertToCache(insertedDayDiet)
+        return insertedDayDiet
       },
       updateDayDietById: async (dayId: DayDiet['id'], dayDiet: NewDayDiet) => {
         try {
