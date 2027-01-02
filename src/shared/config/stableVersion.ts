@@ -9,9 +9,10 @@ export function isPrereleaseVersion(version: string): boolean {
 
 /**
  * Builds the address of the same page in the stable version of the app.
+ * Leaves the hash out: after a Google login it carries the session tokens.
  */
 export function toStableUrl(
-  location: Pick<Location, 'pathname' | 'search' | 'hash'>,
+  location: Pick<Location, 'pathname' | 'search'>,
 ): string {
-  return `${STABLE_ORIGIN}${location.pathname}${location.search}${location.hash}`
+  return `${STABLE_ORIGIN}${location.pathname}${location.search}`
 }

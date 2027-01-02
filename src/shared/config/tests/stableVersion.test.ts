@@ -17,14 +17,20 @@ describe('isPrereleaseVersion', () => {
 })
 
 describe('toStableUrl', () => {
-  it('keeps the path, query and hash', () => {
-    const current = new URL(
-      'https://macroflows.vercel.app/diet?day=2027-01-02#lunch',
-    )
+  it('keeps the path and query', () => {
+    const current = new URL('https://macroflows.vercel.app/diet?day=2027-01-02')
 
     expect(toStableUrl(current)).toBe(
-      'https://macroflows-stable.vercel.app/diet?day=2027-01-02#lunch',
+      'https://macroflows-stable.vercel.app/diet?day=2027-01-02',
     )
+  })
+
+  it('does not carry the session tokens a login leaves in the hash', () => {
+    const current = new URL(
+      'https://macroflows.vercel.app/#access_token=a&refresh_token=b',
+    )
+
+    expect(toStableUrl(current)).toBe('https://macroflows-stable.vercel.app/')
   })
 
   it('never leaves the stable host, even for a path that looks like one', () => {
