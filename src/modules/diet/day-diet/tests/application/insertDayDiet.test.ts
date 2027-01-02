@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { createTestContainer } from '~/di/container'
 import { createCreateBlankDay } from '~/modules/diet/day-diet/application/usecases/createBlankDay'
@@ -11,6 +11,7 @@ import {
 } from '~/modules/diet/day-diet/domain/dayDiet'
 import { type DayGateway } from '~/modules/diet/day-diet/domain/dayDietGateway'
 import { createDayDietRepository } from '~/modules/diet/day-diet/infrastructure/dayDietRepository'
+import { registerToast } from '~/modules/toast/application/toastQueue'
 
 vi.mock('~/shared/config/env', () => ({
   default: {},
@@ -20,6 +21,11 @@ vi.mock('~/shared/config/env', () => ({
 vi.mock('~/shared/supabase/supabase', () => ({
   supabase: {},
   registerSubapabaseRealtimeCallback: vi.fn(),
+}))
+
+vi.mock('~/modules/toast/application/toastQueue', () => ({
+  registerToast: vi.fn(),
+  killToast: vi.fn(),
 }))
 
 const USER_ID = 'user-1'
@@ -33,7 +39,8 @@ const newDay = createNewDayDiet({
 
 function setup(insertDayDiet: DayGateway['insertDayDiet']) {
   const gateway: DayGateway = {
-    fetchDayDietByUserIdAndTargetDay: vi.fn(async () => null),
+    // Stays pending so the cache-management fetch cannot race the insert
+    fetchDayDietByUserIdAndTargetDay: () => new Promise(() => {}),
     fetchDayDietsByUserIdBeforeDate: vi.fn(async () => []),
     fetchDayDietById: vi.fn(async () => null),
     insertDayDiet,
@@ -41,14 +48,25 @@ function setup(insertDayDiet: DayGateway['insertDayDiet']) {
     deleteDayDietById: vi.fn(async () => undefined),
   }
 
+  const authUseCases = createTestContainer().authUseCases()
+
   return createDayUseCases({
-    authUseCases: () => createTestContainer().authUseCases(),
+    authUseCases: () => authUseCases,
     dayRepository: createDayDietRepository({ supabaseDayGateway: gateway }),
     createDayDietRealtimeService: () => ({
       initializeDayDietRealtime: vi.fn(),
     }),
   })
 }
+
+const errorToasts = () =>
+  vi
+    .mocked(registerToast)
+    .mock.calls.filter(([toast]) => toast.options.type === 'error')
+
+beforeEach(() => {
+  vi.mocked(registerToast).mockClear()
+})
 
 describe('insertDayDiet', () => {
   it('returns the inserted day and caches it', async () => {
@@ -101,6 +119,23 @@ describe('insertDayDiet', () => {
           previousDays: [previousDay],
         }),
       ).rejects.toBe(failure)
+      expect(errorToasts()).toHaveLength(1)
     })
+  })
+})
+
+describe('copyDay', () => {
+  it('shows one error toast when the source day is missing', async () => {
+    const insertDayDiet = vi.fn<DayGateway['insertDayDiet']>()
+    const dayUseCases = setup(insertDayDiet)
+    const { copyDay } = createCopyDayOperations({
+      dayUseCases: () => dayUseCases,
+    })
+
+    await expect(
+      copyDay({ fromDay: '2026-01-01', toDay: TARGET_DAY, previousDays: [] }),
+    ).rejects.toThrow('No matching previous day found')
+    expect(errorToasts()).toHaveLength(1)
+    expect(insertDayDiet).not.toHaveBeenCalled()
   })
 })

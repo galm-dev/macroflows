@@ -5,6 +5,7 @@ import {
   createNewDayDiet,
   type DayDiet,
 } from '~/modules/diet/day-diet/domain/dayDiet'
+import { showError } from '~/modules/toast/application/toastManager'
 import { type User } from '~/modules/user/domain/user'
 import { logging } from '~/shared/utils/logging'
 
@@ -28,6 +29,7 @@ export function createCopyDayOperations(deps: {
     try {
       const copyFrom = previousDays.find((d) => d.target_day === fromDay)
       if (!copyFrom) {
+        showError('Erro ao copiar o dia. Por favor, tente novamente.')
         throw new Error(`No matching previous day found for ${fromDay}`, {
           cause: {
             fromDay,

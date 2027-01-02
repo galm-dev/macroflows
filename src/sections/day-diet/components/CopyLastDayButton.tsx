@@ -2,7 +2,6 @@ import { type Accessor, Suspense } from 'solid-js'
 
 import { useContainer } from '~/di/container'
 import { type DayDiet } from '~/modules/diet/day-diet/domain/dayDiet'
-import { showError } from '~/modules/toast/application/toastManager'
 import { Button } from '~/sections/common/components/buttons/Button'
 import {
   closeModal,
@@ -49,7 +48,6 @@ export function CopyLastDayButton(props: {
       })
     } catch (error) {
       logging.error('CopyLastDayButton handleCopy error:', error)
-      showError('Erro ao copiar o dia. Por favor, tente novamente.')
     } finally {
       handleFinishCopying()
     }
