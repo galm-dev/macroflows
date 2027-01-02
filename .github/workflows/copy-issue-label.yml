@@ -4,6 +4,8 @@ on:
 
 jobs:
     copy-labels:
+      # Fork pull requests only get a read-only token, so labels cannot be written.
+      if: github.event.pull_request.head.repo.full_name == github.repository
       permissions: write-all
       runs-on: ubuntu-latest
       name: Copy labels from linked issues

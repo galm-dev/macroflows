@@ -1,7 +1,7 @@
 #!/bin/bash
 set -e
 
-OWNER_REPO="marcuscastelo/macroflows"
+OWNER_REPO="galm-dev/macroflows"
 REPO_URL="https://github.com/$OWNER_REPO"
 
 
@@ -55,8 +55,13 @@ get_latest_release_tag() {
 
 get_sha_for_branch() {
   local branch="$1"
+  local ref="refs/heads/$branch"
   local sha
-  sha=$(git ls-remote "$REPO_URL" "refs/heads/$branch" | awk '{print $1}')
+  # A fork's branch exists in this repository only as the pull request ref.
+  if [[ "$branch" == "$GITHUB_HEAD_REF" && "$GITHUB_REF" =~ ^refs/pull/[0-9]+/merge$ ]]; then
+    ref="${GITHUB_REF%/merge}/head"
+  fi
+  sha=$(git ls-remote "$REPO_URL" "$ref" | awk '{print $1}')
   if [ -z "$sha" ]; then
     echo "Error: branch '$branch' does not exist in remote $REPO_URL" >&2
     exit 1
@@ -195,7 +200,7 @@ get_dev_version() {
   stable_sha=$(get_sha_for_branch stable)
   dev_sha=$(get_sha_for_branch "$current_branch")
 
-  rc_branch=$(curl -s "https://api.github.com/repos/marcuscastelo/macroflows/branches" \
+  rc_branch=$(curl -s "https://api.github.com/repos/$OWNER_REPO/branches" \
   | jq -r '.[].name' \
   | grep '^rc/' \
   | sort \
