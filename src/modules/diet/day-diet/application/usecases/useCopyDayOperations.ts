@@ -26,23 +26,32 @@ export function createCopyDayOperations(deps: {
   }) {
     const { fromDay, toDay, existingDay, previousDays } = params
 
-    try {
-      const copyFrom = previousDays.find((d) => d.target_day === fromDay)
-      if (!copyFrom) {
-        showError('Erro ao copiar o dia. Por favor, tente novamente.')
-        throw new Error(`No matching previous day found for ${fromDay}`, {
-          cause: {
-            fromDay,
-            availableDays: previousDays.map((d) => d.target_day),
-          },
-        })
-      }
+    function buildCopiedDay() {
+      try {
+        const copyFrom = previousDays.find((d) => d.target_day === fromDay)
+        if (!copyFrom) {
+          throw new Error(`No matching previous day found for ${fromDay}`, {
+            cause: {
+              fromDay,
+              availableDays: previousDays.map((d) => d.target_day),
+            },
+          })
+        }
 
-      const newDay = createNewDayDiet({
-        target_day: toDay,
-        user_id: copyFrom.user_id,
-        meals: copyFrom.meals,
-      })
+        return createNewDayDiet({
+          target_day: toDay,
+          user_id: copyFrom.user_id,
+          meals: copyFrom.meals,
+        })
+      } catch (error) {
+        // Saving the day shows its own toast, so only this step needs one here
+        showError('Erro ao copiar o dia. Por favor, tente novamente.')
+        throw error
+      }
+    }
+
+    try {
+      const newDay = buildCopiedDay()
 
       if (existingDay) {
         await getDayUseCases().updateDayDietById(existingDay.id, newDay)

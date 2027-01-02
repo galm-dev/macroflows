@@ -125,7 +125,18 @@ describe('insertDayDiet', () => {
 })
 
 describe('copyDay', () => {
-  it('shows one error toast when the source day is missing', async () => {
+  const sourceDay = promoteDayDiet(
+    { ...newDay, target_day: '2026-01-01' },
+    { id: 6 },
+  )
+
+  it.each([
+    { reason: 'the source day is missing', previousDays: [] },
+    {
+      reason: 'the source day is invalid',
+      previousDays: [Object.assign({}, sourceDay, { meals: null })],
+    },
+  ])('shows one error toast when $reason', async ({ previousDays }) => {
     const insertDayDiet = vi.fn<DayGateway['insertDayDiet']>()
     const dayUseCases = setup(insertDayDiet)
     const { copyDay } = createCopyDayOperations({
@@ -133,8 +144,8 @@ describe('copyDay', () => {
     })
 
     await expect(
-      copyDay({ fromDay: '2026-01-01', toDay: TARGET_DAY, previousDays: [] }),
-    ).rejects.toThrow('No matching previous day found')
+      copyDay({ fromDay: '2026-01-01', toDay: TARGET_DAY, previousDays }),
+    ).rejects.toThrow()
     expect(errorToasts()).toHaveLength(1)
     expect(insertDayDiet).not.toHaveBeenCalled()
   })
