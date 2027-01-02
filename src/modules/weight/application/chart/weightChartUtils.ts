@@ -9,73 +9,55 @@ import { WeightsExt } from '~/modules/weight/domain/weight/weightsExt'
 export type WeightChartOHLC = OHLC & { date: string; isInterpolated?: boolean }
 
 /**
- * Builds chart data from grouped weights, interpolating missing periods.
+ * Interpolates gaps only between periods with recorded weights.
  * @param weightsByPeriod - Record of period label to weights
  * @returns Array of WeightChartOHLC
  */
 export function buildChartData(
   weightsByPeriod: Record<string, Weight[]>,
 ): WeightChartOHLC[] {
-  const entries = Object.entries(weightsByPeriod)
-  const filled: Array<OHLC & { date: string; isInterpolated?: boolean }> = []
-  let lastValue: number | undefined
-  let i = 0
-  let firstNonEmptyIdx = entries.findIndex(([, ws]) => ws.length > 0)
-  let firstNonEmptyValue: number | undefined =
-    firstNonEmptyIdx !== -1 && entries[firstNonEmptyIdx]
-      ? WeightsExt.oldest(entries[firstNonEmptyIdx][1])?.weight
-      : undefined
-  while (i < entries.length) {
-    const entry = entries[i]
-    if (!entry) break
-    const [period, weights] = entry
-    if (weights.length > 0) {
-      const open = WeightsExt.oldest(weights)?.weight ?? 0
-      const low = Math.min(...weights.map((w) => w.weight))
-      const high = Math.max(...weights.map((w) => w.weight))
-      const close = WeightsExt.latest(weights)?.weight ?? 0
-      lastValue = close
-      filled.push({ date: period, open, close, high, low })
-      i++
-    } else {
-      let nextIdx = i + 1
-      while (
-        nextIdx < entries.length &&
-        entries[nextIdx] !== undefined &&
-        Array.isArray(entries[nextIdx]?.[1]) &&
-        entries[nextIdx]?.[1]?.length === 0
-      )
-        nextIdx++
-      const nextEntry = entries[nextIdx]
-      const nextWeights = nextEntry ? nextEntry[1] : undefined
-      let nextValue: number | undefined = lastValue
-      if (nextWeights && nextWeights.length > 0)
-        nextValue = WeightsExt.oldest(nextWeights)?.weight
-      const steps = nextIdx - i + 1
-      for (let j = 0; j < nextIdx - i; j++) {
-        let interp = lastValue
-        if (lastValue === undefined && firstNonEmptyValue !== undefined)
-          interp = firstNonEmptyValue
-        else if (
-          lastValue !== undefined &&
-          nextValue !== undefined &&
-          steps > 1
-        )
-          interp = lastValue + ((nextValue - lastValue) * (j + 1)) / steps
-        const fakeEntry = entries[i + j]
-        filled.push({
-          date: fakeEntry ? fakeEntry[0] : '',
-          open: interp ?? 0,
-          close: interp ?? 0,
-          high: interp ?? 0,
-          low: interp ?? 0,
+  const points: WeightChartOHLC[] = []
+  const gaps: string[] = []
+
+  for (const [date, weights] of Object.entries(weightsByPeriod)) {
+    const values = WeightsExt.sortedByDate(weights).map((w) => w.weight)
+    const open = values[0]
+    const close = values.at(-1)
+    const previous = points.at(-1)
+
+    if (open === undefined || close === undefined) {
+      if (previous) gaps.push(date)
+      continue
+    }
+
+    // Only fill a gap once a measurement bounds it on the right.
+    if (previous && gaps.length > 0) {
+      gaps.forEach((gap, index) => {
+        const value =
+          previous.close +
+          ((open - previous.close) * (index + 1)) / (gaps.length + 1)
+        points.push({
+          date: gap,
+          open: value,
+          high: value,
+          low: value,
+          close: value,
           isInterpolated: true,
         })
-      }
-      i = nextIdx
+      })
+      gaps.length = 0
     }
+
+    points.push({
+      date,
+      open,
+      high: Math.max(...values),
+      low: Math.min(...values),
+      close,
+    })
   }
-  return filled
+
+  return points
 }
 
 /**

@@ -37,6 +37,10 @@ export function buildWeightChartOptions({
   return {
     theme: { mode: 'dark' as const },
     xaxis: { type: 'category' as const },
+    // A single flat candle would otherwise span most of the chart.
+    plotOptions: {
+      bar: { columnWidth: polishedData.length === 1 ? 24 : '70%' },
+    },
     yaxis: {
       decimalsInFloat: y.decimalsInFloat,
       min: min - 1,
@@ -100,7 +104,6 @@ export function buildWeightChartOptions({
         WeightChartTooltip({
           dataPointIndex,
           w,
-          polishedData,
           weightsByPeriod,
           calculateWeightProgress,
           diet,
