@@ -12,6 +12,7 @@ import { useContainer } from '~/di/container'
 import { AuthUserDropdown } from '~/modules/auth/ui/AuthUserDropdown'
 import { Button } from '~/sections/common/components/buttons/Button'
 import { UserIcon } from '~/sections/common/components/icons/UserIcon'
+import { STABLE_ORIGIN } from '~/shared/config/stableVersion'
 import { useIntersectionObserver } from '~/shared/hooks/useIntersectionObserver'
 import { openContentModal } from '~/shared/modal/helpers/modalHelpers'
 import { logging } from '~/shared/utils/logging'
@@ -180,7 +181,7 @@ export function BottomNavigation() {
             type="button"
             class="btn-primary btn-xs mt-1"
             onClick={() => {
-              window.location.href = 'https://macroflows-stable.vercel.app/'
+              window.location.href = `${STABLE_ORIGIN}/`
             }}
           >
             Trocar para versão estável

@@ -17,6 +17,7 @@ import {
 
 import { BackendOutageBanner } from '~/sections/common/components/BackendOutageBanner'
 import { PageLoading } from '~/sections/common/components/PageLoading'
+import { SwitchToStablePrompt } from '~/sections/common/components/SwitchToStablePrompt'
 import { Providers } from '~/sections/common/context/Providers'
 import { GuestDataWarning } from '~/sections/settings/components/GuestDataWarning'
 import env from '~/shared/config/env'
@@ -60,6 +61,7 @@ export default function App() {
         })
         return (
           <div class="p-4">
+            <SwitchToStablePrompt />
             <p>
               An unexpected error occurred:{' '}
               {err instanceof Error ? err.message : String(err)}
